@@ -41,6 +41,9 @@ public protocol SecureArea: Actor {
     func getPublicKey(id: String, index: Int, curve: CoseEcCurve) async throws -> CoseKey
     /// unlock key and return unlock data
     func unlockKey(id: String) async throws -> Data?
+    /// unlock one key of each given key batch in one call. `keyIndexes` gives the index of the key to use for each key batch id.
+    /// Returns the unlock data for each key batch id. A secure area that authenticates the user can do it one time for all the keys.
+    func unlockKeys(keyIndexes: [String: Int]) async throws -> [String: Data]
     /// delete key with id
     func deleteKeyBatch(id: String, startIndex: Int, batchSize: Int) async throws
     /// delete key info
@@ -70,6 +73,12 @@ extension SecureArea {
     public func unlockKey(id: String) async throws -> Data? {
         logger.debug("Using default secure-area key unlock")
         return nil
+    }
+    // by default unlock each key batch separately
+    public func unlockKeys(keyIndexes: [String: Int]) async throws -> [String: Data] {
+        var unlockData = [String: Data]()
+        for id in keyIndexes.keys.sorted() { unlockData[id] = try await unlockKey(id: id) }
+        return unlockData
     }
     public func defaultSigningAlgorithm(ecCurve: CoseEcCurve) -> SigningAlgorithm { ecCurve.defaultSigningAlgorithm }
 
