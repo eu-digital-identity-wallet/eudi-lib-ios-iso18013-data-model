@@ -24,6 +24,21 @@ struct RecoverableAPIErrorTests {
         #expect(registry.defaultSecurityArea == nil)
     }
 
+    @Test func unregisterRemovesSecureArea() {
+        let registry = SecureAreaRegistry()
+        registry.register(secureArea: InMemoryP256SecureArea(storage: DummySecureKeyStorage()))
+        let name = InMemoryP256SecureArea.name
+
+        registry.unregister(name: "missing")
+        #expect(registry.names == [name])
+
+        registry.unregister(name: name)
+        registry.unregister(name: name)
+        #expect(registry.names.isEmpty)
+        #expect(registry.defaultSecurityArea == nil)
+        expectNSError(domain: "SecureAreaRegistry") { _ = try registry.get(name: name) }
+    }
+
     @Test func emptyConstructedAndDecodedPathsThrow() throws {
         let decoded = try JSONDecoder().decode(ClaimPath.self, from: Data("[]".utf8))
         for path in [ClaimPath([]), decoded] {
