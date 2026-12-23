@@ -1,13 +1,13 @@
 {
-  "originHash" : "77dcb677ce712db589635ac21fdc68168cb42a572426f793b5c9c76d1a639b05",
+  "originHash" : "723810c7f7198cbe109ded7ab0e09717fe08632821016fc8df139a19d987072c",
   "pins" : [
     {
       "identity" : "swift-collections",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-collections.git",
       "state" : {
-        "revision" : "844289ac455816e193f1dbbe014f3c4dbe429410",
-        "version" : "1.7.4"
+        "revision" : "c423e344e9d88520855da70b8e51c38624895e8b",
+        "version" : "1.7.8"
       }
     },
     {
@@ -49,7 +49,7 @@
     {
       "identity" : "swiftcbor",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/niscy-eudiw/SwiftCBOR.git",
+      "location" : "https://github.com/eu-digital-identity-wallet/SwiftCBOR.git",
       "state" : {
         "revision" : "89360f74e895effa3b65e5e2f2c1e359160f8b69",
         "version" : "0.7.0"
