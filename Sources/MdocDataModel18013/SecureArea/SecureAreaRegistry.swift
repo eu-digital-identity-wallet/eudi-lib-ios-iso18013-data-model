@@ -34,6 +34,13 @@ public final class SecureAreaRegistry:  Sendable {
         }
     }
 
+    /// Removes the registration for the given name, if present.
+    public func unregister(name: String) {
+        secureAreasLock.withLockUnchecked { secureAreas in
+            _ = secureAreas.removeValue(forKey: name)
+        }
+    }
+
     /// Throws when no secure area has been registered.
     public func get(name: String?) throws -> SecureArea {
         try secureAreasLock.withLockUnchecked { secureAreas in
