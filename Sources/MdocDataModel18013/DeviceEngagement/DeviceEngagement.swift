@@ -29,16 +29,18 @@ import Crypto
 ///
 /// in mdoc holder generate an mdoc ephemeral private key
 /// ```swift
-/// let de = DeviceEngagement(isBleServer: isBleServer, crv: .p256)
-/// // get a UIKit image
-/// qrCodeImage = de.getQrCodeImage()
+/// guard var de = DeviceEngagement(supportsCentralClientMode: !isBleServer, supportsPeripheralServerMode: isBleServer) else { return }
+/// // create the mdoc ephemeral device key (required before getting the QR code)
+/// try await de.makePrivateKey(secureArea: secureArea, keyOptions: KeyOptions(curve: .P256))
 /// // get a string payload
-/// qrCodePayload = de.getQrCodePayload()
+/// let qrCodePayload = de.getQrCodePayload()
+/// // get a UIKit image (iOS only)
+/// let qrCodeImage = DeviceEngagement.getQrCodeImage(qrCode: qrCodePayload)
 /// ```
 ///
 /// In mdoc reader decode device engagement CBOR bytes (e.g. from QR code)
 /// ```swift
-/// let de = DeviceEngagement(data: bytes)
+/// let de = try DeviceEngagement(data: bytes)
 /// ```
 public struct DeviceEngagement: Sendable {
 	static let versionImpl: String = "1.0"
@@ -63,7 +65,8 @@ public struct DeviceEngagement: Sendable {
 	/// - Parameters
 	///    - supportsCentralClientMode: true if the holder supports BLE central client mode
 	///    - supportsPeripheralServerMode: true if the holder supports BLE peripheral server mode
-	///    - crv: The EC curve type used in the mdoc ephemeral private key
+	///    - rfus: Optional reserved-for-future-use values
+	/// - Returns: `nil` if neither BLE mode is supported. Call ``makePrivateKey(secureArea:keyOptions:)`` before ``getQrCodePayload()``.
     public init?(supportsCentralClientMode: Bool, supportsPeripheralServerMode: Bool, rfus: [String]? = nil) {
 		self.rfus = rfus
 		let uuid = UUID()
