@@ -21,14 +21,17 @@ The `DeviceEngagement` structure contains information to perform device engageme
 At present, device engagement using QR code and data retrieval using Bluetooth low energy (BLE) are available.
 
 #### Initialization
-To initialize a new instance of the `DeviceEngagement` structure, supply BLE mode and optionally EC Curve type.
-You can then retrieve a QR code, as the following code shows:
+To initialize a new instance of the `DeviceEngagement` structure, supply the BLE modes the holder supports. The initializer returns `nil` if neither mode is supported.
+Then create the mdoc ephemeral device key with `makePrivateKey`; the EC curve type is set in `KeyOptions`. Call it before you retrieve the QR code, because the QR code carries the device public key.
+You can then retrieve a QR code, as the following code shows (in an `async throws` context, where `secureArea` is your app's `SecureArea` instance):
 ```swift
-let de = DeviceEngagement(isBleServer: isBleServer, crv: .p256)
-// get a UIKit image
-let qrCodeImage = de.getQrCodeImage()
+guard var de = DeviceEngagement(supportsCentralClientMode: !isBleServer, supportsPeripheralServerMode: isBleServer) else { return }
+// create the mdoc ephemeral device key (required before getting the QR code)
+try await de.makePrivateKey(secureArea: secureArea, keyOptions: KeyOptions(curve: .P256))
 // get a string payload
 let qrCodePayload = de.getQrCodePayload()
+// get a UIKit image (iOS only)
+let qrCodeImage = DeviceEngagement.getQrCodeImage(qrCode: qrCodePayload)
 // to use in SwiftUI, use the Image(uiImage:) initializer
 ...
 ```
@@ -38,7 +41,7 @@ let qrCodePayload = de.getQrCodePayload()
 Device retrieval [mdoc request](https://eu-digital-identity-wallet.github.io/eudi-lib-ios-iso18013-data-model/documentation/mdocdatamodel18013/devicerequest) structure
 In mDoc holder initialize a ``DeviceRequest`` with incoming CBOR bytes (decoding)
 ```swift
-let dr = DeviceRequest(data: bytes)
+let dr = try DeviceRequest(data: bytes)
 ```
 In mdoc reader initialize a ``DeviceRequest`` with desired elements to read 
 ```swift
@@ -53,7 +56,7 @@ In mdoc reader initialize from CBOR data received from holder (data exchange)
 In mdoc holder initialize from CBOR data received from server (registration)
 
 ```swift
-let dr = DeviceResponse(data: bytes)
+let dr = try DeviceResponse(data: bytes)
 ```
 
 The device response has the following structure:
